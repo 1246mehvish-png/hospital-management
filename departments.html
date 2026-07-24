@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Departments - MediCare Hospital</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/dashboard.css">
+  <link rel="stylesheet" href="css/responsive.css">
+  <style>
+    .departments-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 20px;
+    }
+
+    .dept-card {
+      background: var(--white);
+      border-radius: var(--radius-md);
+      padding: 24px;
+      box-shadow: var(--shadow-sm);
+      transition: var(--transition);
+      border-left: 4px solid var(--primary);
+    }
+
+    .dept-card:hover {
+      box-shadow: var(--shadow-md);
+      transform: translateY(-2px);
+    }
+
+    .dept-header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 12px;
+    }
+
+    .dept-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: var(--radius-sm);
+      background: var(--primary-light);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      flex-shrink: 0;
+    }
+
+    .dept-header h3 {
+      font-size: 1.05rem;
+      color: var(--gray-900);
+    }
+
+    .dept-header p {
+      font-size: 0.82rem;
+    }
+
+    .dept-description {
+      font-size: 0.88rem;
+      color: var(--gray-600);
+      line-height: 1.6;
+      margin-bottom: 16px;
+    }
+
+    .dept-stats {
+      display: flex;
+      gap: 16px;
+      margin-bottom: 14px;
+    }
+
+    .dept-stat {
+      text-align: center;
+      flex: 1;
+      padding: 10px;
+      background: var(--gray-100);
+      border-radius: var(--radius-sm);
+    }
+
+    .dept-stat-value {
+      display: block;
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: var(--gray-900);
+    }
+
+    .dept-stat-label {
+      font-size: 0.75rem;
+      color: var(--gray-500);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .dept-footer {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      color: var(--gray-600);
+      padding-top: 12px;
+      border-top: 1px solid var(--gray-100);
+    }
+  </style>
+</head>
+<body class="dashboard-body">
+  <!-- ===== Sidebar ===== -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <img src="assets/logo.svg" alt="MediCare">
+      <h2>MediCare <span>Hospital System</span></h2>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section">Main</div>
+      <a href="dashboard.html" class="nav-item"><span class="nav-icon">📊</span> Dashboard</a>
+      <a href="patients.html" class="nav-item"><span class="nav-icon">👤</span> Patients</a>
+      <a href="staff.html" class="nav-item"><span class="nav-icon">👨‍⚕️</span> Staff</a>
+      <a href="appointments.html" class="nav-item"><span class="nav-icon">📅</span> Appointments</a>
+      <a href="departments.html" class="nav-item active"><span class="nav-icon">🏢</span> Departments</a>
+      <div class="nav-section">Settings</div>
+      <a href="#" class="nav-item" onclick="showNotification('Settings page coming soon', 'info')"><span class="nav-icon">⚙️</span> Settings</a>
+      <a href="login.html" class="nav-item" onclick="Auth.logout();"><span class="nav-icon">🚪</span> Logout</a>
+    </nav>
+    <div class="sidebar-footer">
+      <div style="font-size:0.75rem;color:var(--gray-500);text-align:center;">MediCare v1.0 &copy; 2026</div>
+    </div>
+  </aside>
+
+  <!-- ===== Main Content ===== -->
+  <div class="main-content">
+    <header class="top-header">
+      <div class="top-header-left">
+        <button class="menu-toggle" onclick="document.getElementById('sidebar').classList.toggle('open')">☰</button>
+        <div class="top-header-search">
+          <span>🔍</span>
+          <input type="text" placeholder="Search..." id="global-search" onkeyup="if(event.key==='Enter'&&this.value.trim())window.location.href='departments.html?search='+encodeURIComponent(this.value.trim())">
+        </div>
+      </div>
+      <div class="top-header-right">
+        <div class="header-notification" onclick="showNotification('No new notifications', 'info')">
+          🔔<span class="notification-dot"></span>
+        </div>
+        <div class="header-user">
+          <div class="avatar">A</div>
+          <div class="user-info"><div class="user-name">Admin User</div><div class="user-role">Administrator</div></div>
+        </div>
+      </div>
+    </header>
+
+    <div class="page-content">
+      <div class="page-header">
+        <h1>🏢 Departments & Rooms</h1>
+        <p>Manage hospital departments, bed availability, and room allocation.</p>
+      </div>
+
+      <!-- Toolbar -->
+      <div class="content-toolbar">
+        <div class="left">
+          <div class="search-bar" style="margin:0">
+            <input type="text" class="form-control" id="search-department" placeholder="Search departments..." style="max-width:350px;">
+          </div>
+        </div>
+      </div>
+
+      <!-- Department Cards Grid -->
+      <div class="departments-grid" id="departments-grid">
+        <!-- Dynamically loaded -->
+      </div>
+
+      <!-- Bed Availability Summary -->
+      <div class="card mt-4">
+        <div class="card-header">
+          <h3>🛏️ Bed Availability Summary</h3>
+        </div>
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>Department</th>
+                <th>Total Rooms</th>
+                <th>Total Beds</th>
+                <th>Available Beds</th>
+                <th>Occupancy Rate</th>
+              </tr>
+            </thead>
+            <tbody id="bed-summary-body">
+              <!-- Dynamically loaded -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <style>
+    .toast-notification {
+      position: fixed; top: 20px; right: 20px; background: var(--white);
+      border-radius: var(--radius-sm); padding: 14px 20px; box-shadow: var(--shadow-lg);
+      display: flex; align-items: center; gap: 10px; z-index: 2000;
+      transform: translateX(120%); transition: transform 0.3s ease; max-width: 400px;
+    }
+    .toast-notification.show { transform: translateX(0); }
+    .toast-icon { font-size: 1.2rem; }
+    .toast-message { font-size: 0.9rem; font-weight: 500; flex: 1; }
+    .toast-close { background: none; border: none; font-size: 1.2rem; cursor: pointer; color: var(--gray-500); }
+    .toast-success { border-left: 4px solid var(--success); }
+    .toast-error { border-left: 4px solid var(--danger); }
+    .toast-info { border-left: 4px solid var(--info); }
+    .toast-warning { border-left: 4px solid var(--warning); }
+  </style>
+
+  <script src="js/storage.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/departments.js"></script>
+  <script>
+    // Render bed summary table
+    document.addEventListener('DOMContentLoaded', function() {
+      const tbody = document.getElementById('bed-summary-body');
+      if (!tbody) return;
+
+      const departments = Storage.get('departments');
+      
+      if (departments.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="5"><div class="empty-state"><p>No department data</p></div></td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = departments.map(dept => {
+        const occupied = dept.beds - dept.availableBeds;
+        const occupancyRate = dept.beds > 0 ? Math.round((occupied / dept.beds) * 100) : 0;
+        const rateColor = occupancyRate > 85 ? 'text-danger' : occupancyRate > 60 ? 'text-warning' : 'text-success';
+        
+        return `
+          <tr>
+            <td data-label="Department"><strong>${dept.name}</strong></td>
+            <td data-label="Rooms">${dept.rooms}</td>
+            <td data-label="Total Beds">${dept.beds}</td>
+            <td data-label="Available"><span class="${dept.availableBeds <= 3 ? 'text-danger' : 'text-success'}">${dept.availableBeds}</span></td>
+            <td data-label="Occupancy"><span class="${rateColor}">${occupancyRate}%</span></td>
+          </tr>
+        `;
+      }).join('');
+    });
+  </script>
+</body>
+</html>

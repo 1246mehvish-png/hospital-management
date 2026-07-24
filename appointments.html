@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Appointments - MediCare Hospital</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/dashboard.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body class="dashboard-body">
+  <!-- ===== Sidebar ===== -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <img src="assets/logo.svg" alt="MediCare">
+      <h2>MediCare <span>Hospital System</span></h2>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section">Main</div>
+      <a href="dashboard.html" class="nav-item"><span class="nav-icon">📊</span> Dashboard</a>
+      <a href="patients.html" class="nav-item"><span class="nav-icon">👤</span> Patients</a>
+      <a href="staff.html" class="nav-item"><span class="nav-icon">👨‍⚕️</span> Staff</a>
+      <a href="appointments.html" class="nav-item active"><span class="nav-icon">📅</span> Appointments</a>
+      <a href="departments.html" class="nav-item"><span class="nav-icon">🏢</span> Departments</a>
+      <div class="nav-section">Settings</div>
+      <a href="#" class="nav-item" onclick="showNotification('Settings page coming soon', 'info')"><span class="nav-icon">⚙️</span> Settings</a>
+      <a href="login.html" class="nav-item" onclick="Auth.logout();"><span class="nav-icon">🚪</span> Logout</a>
+    </nav>
+    <div class="sidebar-footer">
+      <div style="font-size:0.75rem;color:var(--gray-500);text-align:center;">MediCare v1.0 &copy; 2026</div>
+    </div>
+  </aside>
+
+  <!-- ===== Main Content ===== -->
+  <div class="main-content">
+    <header class="top-header">
+      <div class="top-header-left">
+        <button class="menu-toggle" onclick="document.getElementById('sidebar').classList.toggle('open')">☰</button>
+        <div class="top-header-search">
+          <span>🔍</span>
+          <input type="text" placeholder="Search..." id="global-search" onkeyup="if(event.key==='Enter'&&this.value.trim())window.location.href='appointments.html?search='+encodeURIComponent(this.value.trim())">
+        </div>
+      </div>
+      <div class="top-header-right">
+        <div class="header-notification" onclick="showNotification('No new notifications', 'info')">
+          🔔<span class="notification-dot"></span>
+        </div>
+        <div class="header-user">
+          <div class="avatar">A</div>
+          <div class="user-info"><div class="user-name">Admin User</div><div class="user-role">Administrator</div></div>
+        </div>
+      </div>
+    </header>
+
+    <div class="page-content">
+      <div class="page-header">
+        <h1>📅 Appointment Management</h1>
+        <p>Schedule, view, and manage patient appointments.</p>
+      </div>
+
+      <!-- Toolbar -->
+      <div class="content-toolbar">
+        <div class="left">
+          <div class="search-bar" style="margin:0">
+            <input type="text" class="form-control" id="search-appointment" placeholder="Search by patient, doctor..." style="max-width:350px;">
+          </div>
+        </div>
+        <div class="right">
+          <button class="btn btn-primary" onclick="AppointmentManager.addAppointment()">📅 Book Appointment</button>
+        </div>
+      </div>
+
+      <!-- Table -->
+      <div class="card">
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Patient</th>
+                <th>Doctor</th>
+                <th>Department</th>
+                <th>Date</th>
+                <th>Time</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="appointments-table-body">
+              <!-- Dynamically loaded -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== Appointment Modal ===== -->
+  <div class="modal-overlay" id="appointment-modal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="appointment-modal-title">Book New Appointment</h2>
+        <button class="modal-close" onclick="closeModal('appointment-modal')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <form id="appointment-form">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="appointment-patient">Patient *</label>
+              <select id="appointment-patient" class="form-control" required>
+                <option value="">Select Patient</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="appointment-doctor">Doctor *</label>
+              <select id="appointment-doctor" class="form-control" required>
+                <option value="">Select Doctor</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="appointment-department">Department</label>
+              <input type="text" id="appointment-department" class="form-control" readonly placeholder="Auto-filled">
+            </div>
+            <div class="form-group">
+              <label for="appointment-type">Type *</label>
+              <select id="appointment-type" class="form-control" required>
+                <option value="">Select Type</option>
+                <option value="Checkup">Checkup</option>
+                <option value="Consultation">Consultation</option>
+                <option value="Follow-up">Follow-up</option>
+                <option value="Procedure">Procedure</option>
+                <option value="Emergency">Emergency</option>
+                <option value="Surgery">Surgery</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="appointment-date">Date *</label>
+              <input type="date" id="appointment-date" class="form-control" required>
+            </div>
+            <div class="form-group">
+              <label for="appointment-time">Time *</label>
+              <select id="appointment-time" class="form-control" required>
+                <option value="">Select Time</option>
+                <option value="08:00 AM">08:00 AM</option>
+                <option value="09:00 AM">09:00 AM</option>
+                <option value="10:00 AM">10:00 AM</option>
+                <option value="10:30 AM">10:30 AM</option>
+                <option value="11:00 AM">11:00 AM</option>
+                <option value="12:00 PM">12:00 PM</option>
+                <option value="01:00 PM">01:00 PM</option>
+                <option value="02:00 PM">02:00 PM</option>
+                <option value="03:00 PM">03:00 PM</option>
+                <option value="03:30 PM">03:30 PM</option>
+                <option value="04:00 PM">04:00 PM</option>
+                <option value="05:00 PM">05:00 PM</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="appointment-status">Status</label>
+              <select id="appointment-status" class="form-control">
+                <option value="Scheduled">Scheduled</option>
+                <option value="Confirmed">Confirmed</option>
+                <option value="Completed">Completed</option>
+                <option value="Cancelled">Cancelled</option>
+                <option value="Pending">Pending</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="appointment-notes">Notes</label>
+            <textarea id="appointment-notes" class="form-control" rows="3" placeholder="Any special notes..."></textarea>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeModal('appointment-modal')">Cancel</button>
+        <button class="btn btn-primary" id="save-appointment-btn">💾 Save Appointment</button>
+      </div>
+    </div>
+  </div>
+
+  <style>
+    .toast-notification {
+      position: fixed; top: 20px; right: 20px; background: var(--white);
+      border-radius: var(--radius-sm); padding: 14px 20px; box-shadow: var(--shadow-lg);
+      display: flex; align-items: center; gap: 10px; z-index: 2000;
+      transform: translateX(120%); transition: transform 0.3s ease; max-width: 400px;
+    }
+    .toast-notification.show { transform: translateX(0); }
+    .toast-icon { font-size: 1.2rem; }
+    .toast-message { font-size: 0.9rem; font-weight: 500; flex: 1; }
+    .toast-close { background: none; border: none; font-size: 1.2rem; cursor: pointer; color: var(--gray-500); }
+    .toast-success { border-left: 4px solid var(--success); }
+    .toast-error { border-left: 4px solid var(--danger); }
+    .toast-info { border-left: 4px solid var(--info); }
+    .toast-warning { border-left: 4px solid var(--warning); }
+  </style>
+
+  <script src="js/storage.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/appointments.js"></script>
+</body>
+</html>

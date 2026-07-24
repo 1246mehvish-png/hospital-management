@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Patients - MediCare Hospital</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/dashboard.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body class="dashboard-body">
+  <!-- ===== Sidebar ===== -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <img src="assets/logo.svg" alt="MediCare">
+      <h2>MediCare <span>Hospital System</span></h2>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section">Main</div>
+      <a href="dashboard.html" class="nav-item"><span class="nav-icon">📊</span> Dashboard</a>
+      <a href="patients.html" class="nav-item active"><span class="nav-icon">👤</span> Patients<span class="nav-badge" id="sidebar-patient-count">0</span></a>
+      <a href="staff.html" class="nav-item"><span class="nav-icon">👨‍⚕️</span> Staff</a>
+      <a href="appointments.html" class="nav-item"><span class="nav-icon">📅</span> Appointments</a>
+      <a href="departments.html" class="nav-item"><span class="nav-icon">🏢</span> Departments</a>
+      <div class="nav-section">Settings</div>
+      <a href="#" class="nav-item" onclick="showNotification('Settings page coming soon', 'info')"><span class="nav-icon">⚙️</span> Settings</a>
+      <a href="login.html" class="nav-item" onclick="Auth.logout();"><span class="nav-icon">🚪</span> Logout</a>
+    </nav>
+    <div class="sidebar-footer">
+      <div style="font-size:0.75rem;color:var(--gray-500);text-align:center;">MediCare v1.0 &copy; 2026</div>
+    </div>
+  </aside>
+
+  <!-- ===== Main Content ===== -->
+  <div class="main-content">
+    <header class="top-header">
+      <div class="top-header-left">
+        <button class="menu-toggle" onclick="document.getElementById('sidebar').classList.toggle('open')">☰</button>
+        <div class="top-header-search">
+          <span>🔍</span>
+          <input type="text" placeholder="Search..." id="global-search" onkeyup="if(event.key==='Enter'&&this.value.trim())window.location.href='patients.html?search='+encodeURIComponent(this.value.trim())">
+        </div>
+      </div>
+      <div class="top-header-right">
+        <div class="header-notification" onclick="showNotification('No new notifications', 'info')">
+          🔔<span class="notification-dot"></span>
+        </div>
+        <div class="header-user">
+          <div class="avatar">A</div>
+          <div class="user-info">
+            <div class="user-name">Admin User</div>
+            <div class="user-role">Administrator</div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <div class="page-content">
+      <div class="page-header">
+        <h1>👤 Patient Management</h1>
+        <p>Add, edit, and manage patient records.</p>
+      </div>
+
+      <!-- Toolbar -->
+      <div class="content-toolbar">
+        <div class="left">
+          <div class="search-bar" style="margin:0">
+            <input type="text" class="form-control" id="search-patient" placeholder="Search by name, email, disease..." style="max-width:350px;">
+          </div>
+        </div>
+        <div class="right">
+          <button class="btn btn-primary" onclick="PatientManager.addPatient()">➕ Add Patient</button>
+        </div>
+      </div>
+
+      <!-- Table -->
+      <div class="card">
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Patient Name</th>
+                <th>Phone</th>
+                <th>Gender</th>
+                <th>Disease</th>
+                <th>Doctor</th>
+                <th>Status</th>
+                <th>Last Visit</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="patients-table-body">
+              <!-- Dynamically loaded -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== Patient Modal ===== -->
+  <div class="modal-overlay" id="patient-modal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="modal-title">Add New Patient</h2>
+        <button class="modal-close" onclick="closeModal('patient-modal')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <form id="patient-form">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="patient-name">Full Name *</label>
+              <input type="text" id="patient-name" class="form-control" required placeholder="John Doe">
+            </div>
+            <div class="form-group">
+              <label for="patient-email">Email</label>
+              <input type="email" id="patient-email" class="form-control" placeholder="john@email.com">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="patient-phone">Phone *</label>
+              <input type="text" id="patient-phone" class="form-control" required placeholder="(555) 123-4567">
+            </div>
+            <div class="form-group">
+              <label for="patient-gender">Gender *</label>
+              <select id="patient-gender" class="form-control" required>
+                <option value="">Select Gender</option>
+                <option value="Male">Male</option>
+                <option value="Female">Female</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="patient-age">Age *</label>
+              <input type="number" id="patient-age" class="form-control" required min="0" max="150">
+            </div>
+            <div class="form-group">
+              <label for="patient-blood">Blood Group</label>
+              <select id="patient-blood" class="form-control">
+                <option value="">Select</option>
+                <option value="A+">A+</option>
+                <option value="A-">A-</option>
+                <option value="B+">B+</option>
+                <option value="B-">B-</option>
+                <option value="AB+">AB+</option>
+                <option value="AB-">AB-</option>
+                <option value="O+">O+</option>
+                <option value="O-">O-</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="patient-address">Address</label>
+            <textarea id="patient-address" class="form-control" rows="2" placeholder="Full address"></textarea>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="patient-disease">Disease / Condition *</label>
+              <input type="text" id="patient-disease" class="form-control" required placeholder="Primary diagnosis">
+            </div>
+            <div class="form-group">
+              <label for="patient-status">Status</label>
+              <select id="patient-status" class="form-control">
+                <option value="Active">Active</option>
+                <option value="Critical">Critical</option>
+                <option value="Discharged">Discharged</option>
+                <option value="Inactive">Inactive</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="patient-doctor">Assigned Doctor</label>
+              <select id="patient-doctor" class="form-control">
+                <option value="">Select Doctor</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="patient-doctor-name">Doctor Name</label>
+              <input type="text" id="patient-doctor-name" class="form-control" readonly placeholder="Auto-filled">
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="patient-notes">Medical Notes</label>
+            <textarea id="patient-notes" class="form-control" rows="3" placeholder="Add any medical notes..."></textarea>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeModal('patient-modal')">Cancel</button>
+        <button class="btn btn-primary" id="save-patient-btn">💾 Save Patient</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast & Scripts -->
+  <style>
+    .toast-notification {
+      position: fixed; top: 20px; right: 20px; background: var(--white);
+      border-radius: var(--radius-sm); padding: 14px 20px; box-shadow: var(--shadow-lg);
+      display: flex; align-items: center; gap: 10px; z-index: 2000;
+      transform: translateX(120%); transition: transform 0.3s ease; max-width: 400px;
+    }
+    .toast-notification.show { transform: translateX(0); }
+    .toast-icon { font-size: 1.2rem; }
+    .toast-message { font-size: 0.9rem; font-weight: 500; flex: 1; }
+    .toast-close { background: none; border: none; font-size: 1.2rem; cursor: pointer; color: var(--gray-500); }
+    .toast-success { border-left: 4px solid var(--success); }
+    .toast-error { border-left: 4px solid var(--danger); }
+    .toast-info { border-left: 4px solid var(--info); }
+    .toast-warning { border-left: 4px solid var(--warning); }
+  </style>
+
+  <script src="js/storage.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/patients.js"></script>
+  <script>
+    // Update sidebar count
+    document.addEventListener('DOMContentLoaded', function() {
+      const badge = document.getElementById('sidebar-patient-count');
+      if (badge) badge.textContent = Storage.count('patients');
+    });
+  </script>
+</body>
+</html>
